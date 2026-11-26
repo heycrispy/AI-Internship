@@ -7,6 +7,9 @@ Run:  streamlit run agent_page.py
 import asyncio
 import json
 import os
+import uuid
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import threading
 
 import streamlit as st
@@ -72,6 +75,8 @@ def new_session(model: str) -> None:
     st.session_state.turns = []  # list of {"user": str, "steps": [Step], "answer": str|None}
     st.session_state.pending = None
     st.session_state.model = model
+    st.session_state.conv_id = uuid.uuid4().hex[:6].upper()
+    st.session_state.conv_started = datetime.now(ZoneInfo("America/Los_Angeles")).strftime("%b %-d, %-I:%M %p PT")
 
 
 def injection_doc_loaded() -> bool:
@@ -164,6 +169,9 @@ with st.sidebar:
 
 # ------------------------------------------------------------------ main
 st.title("☕ Golden Hour Coffee Co. Agent")
+st.info(f"🗨️ **Conversation {st.session_state.conv_id}** · started "
+        f"{st.session_state.conv_started} · working memory starts empty in every new "
+        f"conversation · long-term memory: **{memory.STORE.name}**")
 st.markdown("*Your AI concierge for mobile coffee catering in Orange County.*  \n"
             "Great coffee. Golden moments.")
 st.caption("Google ADK agent · tools: search_knowledge_base, calculate_quote, check_availability, "
