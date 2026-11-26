@@ -145,6 +145,56 @@ Example trace (test 4a, abridged):
 Screenshots in [`proof/`](proof/): `ui_1_home`, `ui_2_packages_retrieval`, `ui_3_quote`,
 `ui_4_approval_pending`, `ui_5_request_submitted`, `ui_6_injection_test`.
 
+### Capstone additions: memory, TRACE evals, deployment
+
+#### Memory (the four types)
+
+| Type | In this agent | Where |
+|---|---|---|
+| Working | The current conversation | ADK session (in process) |
+| Semantic | Customer preferences ("most of the team drinks oat milk") | `customer_profiles` (Postgres) |
+| Episodic | Each customer's past booking requests | `customer_profiles` (Postgres) + `booking_requests.jsonl` audit log |
+| Procedural | The rules the agent must follow | [`AGENTS.md`](AGENTS.md) "Critical rules", loaded at the top of the system prompt |
+
+**What we keep:** a customer's name, email, past booking requests (a whitelist of fields: date,
+time, duration, location, guests, package, event type, subtotal, status) and up to 10 short
+preferences they stated about their own events, each with provenance (source and time). Never raw
+tool output, prices, discounts or anything from a document. **When we write:** booking history is
+written by code only after `submit_booking_request` actually succeeds (idempotent by request ID, so
+a retry after a crash can't duplicate it); a preference is written when the agent calls
+`remember_customer_preference` and the note passes the write gate in
+[`memory.py`](golden_hour_agent/memory.py) (no prices or discounts, no tool dumps, no links or
+contact details, no one-off details, no instruction-like text). **Where it lives:** Supabase
+Postgres (`customer_profiles` table, JSONB per customer) when `DATABASE_URL` is set, so it survives
+restarts and redeploys; a local JSON file otherwise. **How we retrieve:** exact lookup by the email
+the customer gives in the conversation, through `recall_customer`; no fuzzy search and no browsing
+other customers. Recalled data is treated as untrusted and never sets a price. **When we forget:**
+when the customer asks (the owner clicks "Clear customer memory", or `memory.forget(email)`); a
+profile untouched for 24 months (`MEMORY_RETENTION_DAYS`) is deleted the next time it is accessed;
+beyond 10 notes the oldest drops off.
+
+Proof: `python run_agent_demo.py 6` (session A writes, a brand-new session B recalls) and
+`tests/test_memory.py` (gate, idempotency, retention, provenance, forget).
+
+#### TRACE evals
+
+`evals/` holds the full loop: 20 cases ([`cases.jsonl`](evals/cases.jsonl)), a collector that
+saves full traces including world state ([`collect.py`](evals/collect.py)), open-coding notes and
+the ranked taxonomy ([`TAXONOMY.md`](evals/TAXONOMY.md)), code assertions
+([`checks.py`](evals/checks.py)), and a scorer ([`run_evals.py`](evals/run_evals.py)). Results show
+on the Streamlit **Evals** page (`pages/1_Evals.py`).
+
+```bash
+python -m evals.run_evals --label after --repeat 3     # live: 60 traces, then score
+python -m evals.run_evals --label before --score-only  # re-score saved traces, no API calls
+```
+
+#### Deploy
+
+`render.yaml` (git repo root) adds a `golden-hour-agent` web service running `agent_page.py` on
+Render. Set `OPENAI_API_KEY`, `APP_PASSWORD` (a password gate so a public link can't spend your
+credits) and `DATABASE_URL` (Supabase) in the Render dashboard. Secrets never go in git.
+
 ### Stretch goals
 
 - **Human-in-the-loop** before a consequential action: ADK tool confirmation, enforced by the

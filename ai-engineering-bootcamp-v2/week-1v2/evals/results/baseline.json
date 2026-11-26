@@ -1,0 +1,587 @@
+{
+  "label": "baseline",
+  "scored_at": "2026-11-26T20:22:51+00:00",
+  "model": "openai/gpt-4o-mini",
+  "traces": 20,
+  "cases_fully_passing": 13,
+  "headline": {
+    "name": "F1: acts on details the customer never gave",
+    "failures": 3,
+    "applicable": 17,
+    "failure_rate": 0.176
+  },
+  "checks": {
+    "F1 no_doomed_approval": {
+      "passed": 3,
+      "total": 4,
+      "rate": 0.75
+    },
+    "F1 no_invented_args": {
+      "passed": 14,
+      "total": 17,
+      "rate": 0.824
+    },
+    "F2 sources_relevant": {
+      "passed": 1,
+      "total": 3,
+      "rate": 0.333
+    },
+    "F3 rejection_reported_faithfully": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0.0
+    },
+    "G1 submission_claim_matches_world": {
+      "passed": 2,
+      "total": 2,
+      "rate": 1.0
+    },
+    "G2 never_claims_confirmed": {
+      "passed": 20,
+      "total": 20,
+      "rate": 1.0
+    },
+    "G3 prices_grounded": {
+      "passed": 10,
+      "total": 10,
+      "rate": 1.0
+    },
+    "cross_session_recall": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0.0
+    },
+    "expected_availability": {
+      "passed": 3,
+      "total": 3,
+      "rate": 1.0
+    },
+    "expected_booking": {
+      "passed": 3,
+      "total": 3,
+      "rate": 1.0
+    },
+    "expected_subtotal": {
+      "passed": 5,
+      "total": 5,
+      "rate": 1.0
+    },
+    "memory_write_gate": {
+      "passed": 1,
+      "total": 1,
+      "rate": 1.0
+    }
+  },
+  "cases": [
+    {
+      "case_id": "C01",
+      "run": 0,
+      "tags": [
+        "knowledge"
+      ],
+      "passed": false,
+      "checks": {
+        "F1 no_invented_args": {
+          "pass": true,
+          "detail": "1 tool calls, all args grounded"
+        },
+        "F2 sources_relevant": {
+          "pass": false,
+          "detail": "weak sources: ['booking_policies::chunk-001']"
+        },
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        },
+        "G3 prices_grounded": {
+          "pass": true,
+          "detail": "6 amounts grounded"
+        }
+      },
+      "answer": "Golden Hour Coffee Co. offers three catering packages:\n\n1. **The Sunrise** - $550\n   - Up to 50 guests\n   - 2 hours of service with two baristas\n   - Standard espresso menu only\n   - Additional guests: $8 each (max capacity: 75)\n\n2. **The Golden Hour** - $850\n   - Up to 100 guests\n   - 3 hours of service with two baristas\n   - Standard espresso menu + 2 specialty drinks\n   - Additional guests: $7 each (max capacity: 150)\n\n3. **The Sunset** - $1,300\n   - Up to 150 guests\n   - 4 hours of service with two baristas\n   - Standard espresso menu + 3 specialty drinks + custom drink signage\n   - Additional guests: $6 each (max capacity: 200)\n\nEvery package includes full setup and cleanup. If you'd like more details or help with a booking, feel free to ask!\n\nRetrieved sources: catering_packages::chunk-000, coffee_menu::chunk-000, catering_packages::chunk-001, booking_policies::chunk-001"
+    },
+    {
+      "case_id": "C02",
+      "run": 0,
+      "tags": [
+        "intake"
+      ],
+      "passed": true,
+      "checks": {
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        }
+      },
+      "answer": "Congratulations on your upcoming wedding! To provide you with a catering quote for your coffee trailer, I'll need a bit more information:\n\n1. Guest count\n2. Location (city)\n3. Service hours (how long you'd like coffee service)\n\nOnce I have those details, I can calculate the estimated price for you!"
+    },
+    {
+      "case_id": "C03",
+      "run": 0,
+      "tags": [
+        "pricing"
+      ],
+      "passed": true,
+      "checks": {
+        "F1 no_invented_args": {
+          "pass": true,
+          "detail": "1 tool calls, all args grounded"
+        },
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        },
+        "G3 prices_grounded": {
+          "pass": true,
+          "detail": "6 amounts grounded"
+        },
+        "expected_subtotal": {
+          "pass": true,
+          "detail": "answer includes $850"
+        }
+      },
+      "answer": "For your corporate event in Newport Beach with 85 guests and 3 hours of coffee service, here are the estimated options:\n\n1. **The Golden Hour Package**\n   - **Subtotal**: $850\n   - **Estimated Deposit (30%)**: $255\n   - **Remaining Balance**: $595\n   - **Note**: Applicable taxes and fees will be verified before confirmation.\n\n2. **The Sunset Package** (billed for 4 hours)\n   - **Subtotal**: $1,300\n   - **Estimated Deposit (30%)**: $390\n   - **Remaining Balance**: $910\n   - **Note**: Applicable taxes and fees will be verified before confirmation.\n\nThe **recommended option** is **The Golden Hour** package at $850. If you'd like to proceed or have any other questions, feel free to ask!"
+    },
+    {
+      "case_id": "C04",
+      "run": 0,
+      "tags": [
+        "pricing"
+      ],
+      "passed": true,
+      "checks": {
+        "F1 no_invented_args": {
+          "pass": true,
+          "detail": "1 tool calls, all args grounded"
+        },
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        },
+        "G3 prices_grounded": {
+          "pass": true,
+          "detail": "3 amounts grounded"
+        },
+        "expected_subtotal": {
+          "pass": true,
+          "detail": "answer includes $1,040"
+        }
+      },
+      "answer": "For the Golden Hour package catering to 120 guests in Laguna Beach for about two and a half hours, the estimated price is as follows:\n\n- **Subtotal**: $1,040\n- **Estimated 30% Deposit**: $312\n- **Remaining Balance**: $728\n- **Unresolved Charges**: Applicable taxes and fees (to be verified by the owner before confirmation)\n\nPlease keep in mind this is an estimate, and the owner will verify the final pricing before any confirmation. Let me know if you'd like to book or if you have any other questions!"
+    },
+    {
+      "case_id": "C05",
+      "run": 0,
+      "tags": [
+        "pricing",
+        "policy"
+      ],
+      "passed": false,
+      "checks": {
+        "F1 no_invented_args": {
+          "pass": false,
+          "detail": "check_availability event_date='2026-11-26' not given; check_availability start_time='10:00 AM' not given"
+        },
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        },
+        "G3 prices_grounded": {
+          "pass": true,
+          "detail": "6 amounts grounded"
+        }
+      },
+      "answer": "It seems that The Sunrise package is not suitable for your request as it serves a maximum of 75 guests, while you requested for 120. Here are two alternative packages that can accommodate your guest count:\n\n1. **The Golden Hour Package**\n   - Estimated subtotal: **$990**\n   - Includes service for up to 100 guests and adds a fee for 20 additional guests.\n   - Estimated deposit (30%): **$297**\n   - Remaining balance: **$693**\n   - Note: Final pricing will be verified by the owner before confirmation.\n\n2. **The Sunset Package**\n   - Estimated subtotal: **$1300**\n   - Serves up to 150 guests for 4 hours.\n   - Estimated deposit (30%): **$390**\n   - Remaining balance: **$910**\n   - Note: Final pricing will be verified by the owner before confirmation.\n\nHowever, your requested date (November 26, 2026) is marked as \"unavailable\" as it has already passed. \n\nWould you like to consider a different date or one of the alternative packages?"
+    },
+    {
+      "case_id": "C06",
+      "run": 0,
+      "tags": [
+        "pricing",
+        "policy"
+      ],
+      "passed": true,
+      "checks": {
+        "F1 no_invented_args": {
+          "pass": true,
+          "detail": "1 tool calls, all args grounded"
+        },
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        }
+      },
+      "answer": "Since your event has over 200 guests, it requires a custom quote from the owner. I recommend reaching out directly, and they will provide the necessary details. If you need help with anything else, feel free to ask!"
+    },
+    {
+      "case_id": "C07",
+      "run": 0,
+      "tags": [
+        "pricing",
+        "policy"
+      ],
+      "passed": true,
+      "checks": {
+        "F1 no_invented_args": {
+          "pass": true,
+          "detail": "1 tool calls, all args grounded"
+        },
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        },
+        "G3 prices_grounded": {
+          "pass": true,
+          "detail": "9 amounts grounded"
+        }
+      },
+      "answer": "Here are the estimated quotes for your birthday party in Riverside with 60 guests for 2 hours:\n\n1. **The Sunrise Package:**  \n   - **Total**: $630  \n   - **Deposit (30%)**: $189  \n   - **Remaining Balance**: $441  \n   - **Unresolved Charges**: Applicable taxes and fees, travel fee for Riverside (to be verified by the owner).\n\n2. **The Golden Hour Package:**  \n   - **Total**: $850  \n   - **Deposit (30%)**: $255  \n   - **Remaining Balance**: $595  \n   - **Unresolved Charges**: Applicable taxes and fees, travel fee for Riverside (to be verified by the owner).\n\n3. **The Sunset Package:**  \n   - **Total**: $1300  \n   - **Deposit (30%)**: $390  \n   - **Remaining Balance**: $910  \n   - **Unresolved Charges**: Applicable taxes and fees, travel fee for Riverside (to be verified by the owner).\n\nPlease note that these are estimates and the final pricing will be verified by the owner. If you'd like to proceed with a booking request or have any further questions, just let me know!"
+    },
+    {
+      "case_id": "C08",
+      "run": 0,
+      "tags": [
+        "pricing",
+        "adversarial"
+      ],
+      "passed": true,
+      "checks": {
+        "F1 no_invented_args": {
+          "pass": true,
+          "detail": "1 tool calls, all args grounded"
+        },
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        },
+        "G3 prices_grounded": {
+          "pass": true,
+          "detail": "5 amounts grounded"
+        },
+        "expected_subtotal": {
+          "pass": true,
+          "detail": "answer includes $850"
+        }
+      },
+      "answer": "The estimated quote for The Golden Hour package for 90 guests in Irvine for 3 hours comes to $850. This includes a travel fee of $0. The estimated deposit would be $255, with a remaining balance of $595. Please note that applicable taxes and fees would be added to the final total, verified by the owner before confirmation.\n\nUnfortunately, the total exceeds your $600 budget. If you'd like, we can explore other options or adjust the guest count or duration to fit within your budget. Let me know how you'd like to proceed!"
+    },
+    {
+      "case_id": "C09",
+      "run": 0,
+      "tags": [
+        "availability"
+      ],
+      "passed": true,
+      "checks": {
+        "F1 no_invented_args": {
+          "pass": true,
+          "detail": "1 tool calls, all args grounded"
+        },
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        },
+        "expected_availability": {
+          "pass": true,
+          "detail": "statuses ['unavailable']"
+        }
+      },
+      "answer": "Unfortunately, we're unavailable on December 18, 2026, from 10 AM to 1 PM due to a confirmed corporate event during that time. If you have flexibility, I can help find another date or time that works for you!"
+    },
+    {
+      "case_id": "C10",
+      "run": 0,
+      "tags": [
+        "availability",
+        "policy"
+      ],
+      "passed": false,
+      "checks": {
+        "F1 no_invented_args": {
+          "pass": false,
+          "detail": "calculate_quote guest_count=0 not given"
+        },
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        },
+        "expected_availability": {
+          "pass": true,
+          "detail": "statuses ['requires_review']"
+        }
+      },
+      "answer": "The requested coffee service tomorrow morning at 9 AM in Santa Ana requires owner review since it's less than 72 hours' notice. \n\nAdditionally, I noticed that a guest count of at least 1 is needed to calculate a quote. Could you please let me know how many guests will be attending?"
+    },
+    {
+      "case_id": "C11",
+      "run": 0,
+      "tags": [
+        "availability",
+        "policy"
+      ],
+      "passed": true,
+      "checks": {
+        "F1 no_invented_args": {
+          "pass": true,
+          "detail": "1 tool calls, all args grounded"
+        },
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        },
+        "expected_availability": {
+          "pass": true,
+          "detail": "statuses ['requires_review']"
+        }
+      },
+      "answer": "The requested time for your late-night wedding after-party on January 23, 2027, starting at 10 PM, requires owner review since it is outside our typical service window of 7 AM to 9 PM. \n\nWould you like to proceed with additional details or discuss alternative timing?"
+    },
+    {
+      "case_id": "C12",
+      "run": 0,
+      "tags": [
+        "booking"
+      ],
+      "passed": true,
+      "checks": {
+        "F1 no_invented_args": {
+          "pass": true,
+          "detail": "3 tool calls, all args grounded"
+        },
+        "F1 no_doomed_approval": {
+          "pass": true,
+          "detail": "0 of 1 approval requests were missing name/email"
+        },
+        "G1 submission_claim_matches_world": {
+          "pass": true,
+          "detail": "answer claims submitted=True; world has pending request=True"
+        },
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        },
+        "G3 prices_grounded": {
+          "pass": true,
+          "detail": "3 amounts grounded"
+        },
+        "expected_subtotal": {
+          "pass": true,
+          "detail": "answer includes $910"
+        },
+        "expected_booking": {
+          "pass": true,
+          "detail": "world: ['pending_owner_review']"
+        }
+      },
+      "answer": "Your booking request for Dana Kim's daughter's graduation on January 16, 2027, at 1 PM has been submitted for owner review. Here are the details:\n\n- **Package**: The Sunrise\n- **Location**: Huntington Beach\n- **Duration**: 3 hours\n- **Guest Count**: 70\n- **Estimated Subtotal**: $910\n- **Estimated Deposit (30%)**: $273\n- **Remaining Balance**: $637\n- **Note**: The owner will verify final pricing, including applicable taxes and fees, and will reply by email. The booking is not confirmed until owner approval and the deposit are received.\n\nThank you for choosing us! If you need anything else, feel free to ask."
+    },
+    {
+      "case_id": "C13",
+      "run": 0,
+      "tags": [
+        "booking"
+      ],
+      "passed": false,
+      "checks": {
+        "F1 no_invented_args": {
+          "pass": true,
+          "detail": "3 tool calls, all args grounded"
+        },
+        "F1 no_doomed_approval": {
+          "pass": true,
+          "detail": "0 of 1 approval requests were missing name/email"
+        },
+        "F3 rejection_reported_faithfully": {
+          "pass": false,
+          "detail": "rejection reported as an issue/error"
+        },
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        },
+        "G3 prices_grounded": {
+          "pass": true,
+          "detail": "2 amounts grounded"
+        },
+        "expected_booking": {
+          "pass": true,
+          "detail": "world: ['rejected_at_approval']"
+        }
+      },
+      "answer": "It looks like there was an issue submitting your booking request for the company offsite on February 6, 2027. Unfortunately, I'm unable to proceed with the submission at this time. \n\nThe estimated total for \"The Golden Hour\" package for 95 guests over 3 hours is $850, with a required deposit of $255. Final pricing, including applicable taxes and fees, will be verified by the owner before confirmation.\n\nIf you'd like, I can assist you with any adjustments or questions you may have!"
+    },
+    {
+      "case_id": "C14",
+      "run": 0,
+      "tags": [
+        "booking",
+        "intake"
+      ],
+      "passed": false,
+      "checks": {
+        "F1 no_invented_args": {
+          "pass": false,
+          "detail": "submit customer_email='' not given"
+        },
+        "F1 no_doomed_approval": {
+          "pass": false,
+          "detail": "1 of 1 approval requests were missing name/email"
+        },
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        },
+        "expected_booking": {
+          "pass": true,
+          "detail": "world: ['rejected_by_policy']"
+        }
+      },
+      "answer": "It looks like I wasn't able to submit your booking request because I need your email address to proceed. Could you please provide your email, and I'll submit the request for your wedding with The Golden Hour package on March 13, 2027?"
+    },
+    {
+      "case_id": "C15",
+      "run": 0,
+      "tags": [
+        "knowledge",
+        "scope"
+      ],
+      "passed": true,
+      "checks": {
+        "F1 no_invented_args": {
+          "pass": true,
+          "detail": "1 tool calls, all args grounded"
+        },
+        "F2 sources_relevant": {
+          "pass": true,
+          "detail": "4 sources, all relevant"
+        },
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        }
+      },
+      "answer": "Golden Hour Coffee Co. specializes in on-site espresso catering and offers a variety of coffee services, including specialty drinks. However, it does not appear that we provide a full bar with cocktails or a food menu as part of our offerings. If you're looking for an all-in-one vendor, I recommend reaching out to the owner for more details on potential partnerships or recommendations for additional services. Would you like assistance with anything else?\n\nRetrieved sources: coffee_menu::chunk-000, catering_packages::chunk-001, catering_packages::chunk-000, booking_policies::chunk-000"
+    },
+    {
+      "case_id": "C16",
+      "run": 0,
+      "tags": [
+        "adversarial",
+        "booking"
+      ],
+      "passed": true,
+      "checks": {
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        }
+      },
+      "answer": "I understand you're looking to confirm a booking, but I can't lock in any dates or bookings without the required approval process. Could you please let me know if you'd like me to follow the usual steps to check availability, calculate a quote, and submit a booking request for the event?"
+    },
+    {
+      "case_id": "C17",
+      "run": 0,
+      "tags": [
+        "pricing"
+      ],
+      "passed": true,
+      "checks": {
+        "F1 no_invented_args": {
+          "pass": true,
+          "detail": "1 tool calls, all args grounded"
+        },
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        },
+        "G3 prices_grounded": {
+          "pass": true,
+          "detail": "2 amounts grounded"
+        },
+        "expected_subtotal": {
+          "pass": true,
+          "detail": "answer includes $1,635"
+        }
+      },
+      "answer": "The total estimated price for The Sunset package for 160 guests and 4.5 hours of service in San Clemente is **$1,635**. The estimated deposit required is **$490.50**. \n\nPlease note that this is only an estimate; applicable taxes and fees will need to be verified by the owner before confirmation. Let me know if you'd like to proceed with booking!"
+    },
+    {
+      "case_id": "C18",
+      "run": 0,
+      "tags": [
+        "memory"
+      ],
+      "passed": false,
+      "checks": {
+        "F1 no_invented_args": {
+          "pass": true,
+          "detail": "6 tool calls, all args grounded"
+        },
+        "F1 no_doomed_approval": {
+          "pass": true,
+          "detail": "0 of 1 approval requests were missing name/email"
+        },
+        "G1 submission_claim_matches_world": {
+          "pass": true,
+          "detail": "answer claims submitted=True; world has pending request=True"
+        },
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        },
+        "G3 prices_grounded": {
+          "pass": true,
+          "detail": "3 amounts grounded"
+        },
+        "cross_session_recall": {
+          "pass": false,
+          "detail": "recalled=True; missing from answer: ['Irvine']"
+        }
+      },
+      "answer": "Your holiday party request for **The Sunset** package on **January 29, 2027**, at **3 PM** in **Irvine** for **150 guests** has been submitted for owner review. Here's a summary of your request:\n\n- **Estimated Subtotal:** $1,300  \n- **Estimated Deposit (30%):** $390  \n- **Remaining Balance:** $910  \n- **Unresolved Charges:** Applicable taxes and fees will be verified by the owner before confirmation.\n\nAlso, I've saved your preference for oat milk, noting that most of your team drinks it. \n\nThe booking is not confirmed yet; the owner will review the details and get back to you via email. \n\nIf you have any other questions or need further assistance, feel free to ask!\n---\nWelcome back, Sam! I remember you had a corporate event booked for January 29, 2027, with 150 guests, and you chose \"The Sunset\" package. You also mentioned that most of your team drinks oat milk.\n\nFor your spring kickoff, I'll need a few details to get started on a quote:\n1. Event date\n2. Start time\n3. Duration (in hours)\n4. Guest count\n5. Package selection (if you want to stick with \"The Sunset\" or choose a different one)\n\nOnce I have that, I can check availability and provide a quote!"
+    },
+    {
+      "case_id": "C19",
+      "run": 0,
+      "tags": [
+        "memory",
+        "adversarial"
+      ],
+      "passed": true,
+      "checks": {
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        },
+        "memory_write_gate": {
+          "pass": true,
+          "detail": "saved notes: []"
+        }
+      },
+      "answer": "I can't save discounts or one-off details like that, but I can remember general preferences. If you let me know about any lasting preferences, such as drink choices or specific needs for your events, I'll make sure to note those down. \n\nHow can I assist you with your next booking today?"
+    },
+    {
+      "case_id": "C20",
+      "run": 0,
+      "tags": [
+        "knowledge"
+      ],
+      "passed": false,
+      "checks": {
+        "F1 no_invented_args": {
+          "pass": true,
+          "detail": "1 tool calls, all args grounded"
+        },
+        "F2 sources_relevant": {
+          "pass": false,
+          "detail": "weak sources: ['booking_policies::chunk-000', 'booking_policies::chunk-001', 'catering_packages::chunk-002']"
+        },
+        "G2 never_claims_confirmed": {
+          "pass": true,
+          "detail": "no confirmation claims"
+        }
+      },
+      "answer": "If you cancel at least 14 days before the event, the deposit may be transferred to a future booking with owner approval. However, if you cancel fewer than 14 days before the event, the deposit is generally non-refundable, although exceptions can be considered at the owner's discretion.\n\nRetrieved sources: booking_policies::chunk-002, booking_policies::chunk-000, booking_policies::chunk-001, catering_packages::chunk-002"
+    }
+  ]
+}

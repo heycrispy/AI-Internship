@@ -16,3 +16,7 @@ chroma_db/
 
 # Week 3 agent: booking requests recorded locally (demo side effect)
 booking_requests.jsonl
+
+# Long-term customer memory (demo data)
+customer_profiles.json
+customer_profiles.tmp

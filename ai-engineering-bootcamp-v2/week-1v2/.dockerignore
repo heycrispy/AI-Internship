@@ -9,3 +9,6 @@ __pycache__/
 .gitignore
 .DS_Store
 chroma_db/
+booking_requests.jsonl
+customer_profiles.json
+proof/

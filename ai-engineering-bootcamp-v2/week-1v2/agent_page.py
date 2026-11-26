@@ -6,11 +6,13 @@ Run:  streamlit run agent_page.py
 
 import asyncio
 import json
+import os
 import threading
 
 import streamlit as st
 
 from agent_runner import AgentSession, Step
+from auth import require_password
 from golden_hour_agent.agent import (
     BOOKINGS_FILE,
     INJECTED_DOC,
@@ -20,6 +22,7 @@ from golden_hour_agent.agent import (
     ingest,
     root_agent,
 )
+from golden_hour_agent import memory
 from golden_hour_agent.availability import load_bookings, parse_date, parse_time
 import rag
 
@@ -37,10 +40,13 @@ EXAMPLES = [
     "I'm hosting a corporate event for 85 guests in Newport Beach. How much would three hours cost?",
     availability_example(),
     "I'd like to book The Golden Hour package for my wedding. What information do you need?",
+    "Hi, it's maya.rivera@example.com again. What do you remember about us?",
 ]
-ICONS = {"THINK": "🧠", "ACT": "🛠️", "OBSERVE": "👀", "APPROVAL": "✋", "ANSWER": "💬"}
+ICONS = {"MEMORY": "🧩", "THINK": "🧠", "ACT": "🛠️", "OBSERVE": "👀", "APPROVAL": "✋", "ANSWER": "💬"}
 
 st.set_page_config(page_title="Golden Hour Coffee Co. Agent", page_icon="☕", layout="wide")
+
+require_password()
 
 
 # ADK + LiteLLM keep async clients bound to an event loop, so run every turn on one
@@ -123,6 +129,27 @@ with st.sidebar:
         st.rerun()
 
     st.divider()
+    st.subheader("Customer memory (long-term)")
+    st.caption(f"Store: **{memory.STORE.name}**. Survives new conversations"
+               + (" and restarts" if memory.STORE.name == "postgres" else "")
+               + ". Written by code after a submitted request, plus preferences the customer "
+               "states (through the write gate). Never used for pricing.")
+    profiles = memory.all_profiles()
+    if profiles:
+        for prof in profiles:
+            last = (prof["events"] or [{}])[-1]
+            st.caption(f"🧩 **{prof['name'] or prof['email']}** · {len(prof['events'])} event(s)"
+                       f" · last: {last.get('package') or '—'}"
+                       + (f" · notes: {', '.join(n['text'] for n in prof['notes'])}"
+                          if prof["notes"] else ""))
+        if st.button("Clear customer memory"):
+            for prof in profiles:
+                memory.forget(prof["email"])
+            st.rerun()
+    else:
+        st.caption("Empty. Submit a booking request to create a profile.")
+
+    st.divider()
     st.subheader("Booking requests")
     st.caption("Requests for owner review, not confirmed bookings.")
     requests = ([json.loads(l) for l in BOOKINGS_FILE.read_text().splitlines()]
@@ -140,7 +167,8 @@ st.title("☕ Golden Hour Coffee Co. Agent")
 st.markdown("*Your AI concierge for mobile coffee catering in Orange County.*  \n"
             "Great coffee. Golden moments.")
 st.caption("Google ADK agent · tools: search_knowledge_base, calculate_quote, check_availability, "
-           "list_knowledge_documents, submit_booking_request (human approval required). "
+           "list_knowledge_documents, recall_customer, remember_customer_preference, "
+           "submit_booking_request (human approval required). "
            "Each turn shows the Think → Act → Observe loop.")
 
 chat_col, trace_col = st.columns([3, 2], gap="large")

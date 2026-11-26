@@ -93,6 +93,11 @@ def summarize(tool: str | None, data: dict | None) -> str:
         hits = ", ".join(f"{c['chunk_id']} ({c['score']:.2f})" for c in data["chunks"][:3])
         warn = "  !! SECURITY WARNING: injection-like text flagged" if "security_warning" in data else ""
         return f"relevant={data.get('relevant')} best={data.get('best_score')} top: {hits}{warn}"
+    if tool == "recall_customer" and data.get("status") == "returning_customer":
+        last = (data.get("past_events") or [{}])[-1]
+        return (f"returning_customer {data.get('name')}: {len(data.get('past_events', []))} past "
+                f"event(s), last {last.get('package')} in {last.get('location')}; "
+                f"notes={data.get('preference_notes')}")
     text = json.dumps(data)
     return text if len(text) <= 220 else text[:220] + "..."
 
